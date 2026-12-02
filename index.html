@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#f8f5ee" id="meta-theme-color">
 <meta property="og:title" content="BADYET - Budget Allocation for Daily Yields & Expense Tracking">
 <meta property="og:description" content="Offline-first budgeting app designed specifically for the Filipino kinsenas-katapusan cycle.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💸</text></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💸</text></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22%23286589%22%2F%3E%3Cpath%20d%3D%22M36%2077V23h18a18%2018%200%200%201%200%2036H36M27%2035h46M27%2046h46%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22%23286589%22%2F%3E%3Cpath%20d%3D%22M36%2077V23h18a18%2018%200%200%201%200%2036H36M27%2035h46M27%2046h46%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1427,6 +1427,113 @@ body.dark .payday-group.is-selected h3 {
 .budget-undo {position:fixed;bottom:calc(94px + env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:10000;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:var(--glass-strong);color:var(--ink);box-shadow:var(--frost-lift)}
 .comparison-row {padding:4px 0}
 .budget-undo[hidden] {display:none}
+
+/* Optical glass: light at the edges, calm reading surfaces, restrained movement. */
+:root {
+  --fluid-ease:cubic-bezier(.22,.68,0,1);
+  --optical-edge:rgba(255,255,255,.72);
+  --optical-shade:rgba(30,62,88,.10);
+  --optical-fill:color-mix(in srgb,var(--card) 72%,transparent);
+  --optical-shadow:inset 0 1px 1px var(--optical-edge),inset 0 -1px 2px var(--optical-shade),0 8px 30px #18344a09;
+}
+body.dark {
+  --optical-edge:rgba(210,232,255,.12);
+  --optical-shade:rgba(0,0,0,.32);
+  --optical-fill:color-mix(in srgb,var(--night-card) 91%,transparent);
+  --optical-shadow:inset 0 1px 1px var(--optical-edge),inset 0 -1px 2px var(--optical-shade),0 12px 34px #00000026;
+}
+body {
+  background:radial-gradient(ellipse at 85% 12%,color-mix(in srgb,var(--note-blue) 12%,transparent),transparent 55%),
+    radial-gradient(ellipse at 0 80%,color-mix(in srgb,var(--note-blue) 7%,transparent),transparent 60%),var(--bg-color);
+  background-attachment:fixed;
+}
+body,button,input,select,textarea,.num {font-family:-apple-system,BlinkMacSystemFont,'Geist','Segoe UI',sans-serif}
+.workspace-head {margin-block:28px 24px}
+.workspace-head h1 {font-weight:600;letter-spacing:-.045em;font-size:clamp(30px,3.5vw,44px)}
+.topnav {border:0}
+:is(.crd,.ov-card,.ds-card,.modal,.period-nav),#home-upcoming,#ov-income-preview {
+  background:var(--optical-fill);box-shadow:var(--optical-shadow);border:0;
+  backdrop-filter:blur(24px) saturate(125%);-webkit-backdrop-filter:blur(24px) saturate(125%);
+  border-radius:22px;
+}
+.nav-drawer,.mobile-nav {
+  background:linear-gradient(135deg,color-mix(in srgb,var(--optical-edge) 22%,transparent),transparent 45%),var(--frost-nav);
+  border:0;box-shadow:var(--optical-shadow),0 14px 40px #10243a12;
+  backdrop-filter:blur(32px) saturate(135%);-webkit-backdrop-filter:blur(32px) saturate(135%);
+}
+.drawer-link {font-weight:550;border-radius:14px}
+.drawer-link.active,body.dark .drawer-link.active,.mobile-nav button[aria-current="page"] {box-shadow:inset 0 1px 1px var(--optical-edge);background:var(--glass-tint)}
+#payday-planner {overflow:hidden;border-radius:30px;box-shadow:var(--optical-shadow);background:var(--optical-fill)}
+#payday-planner::after {
+  display:block;content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(125deg,rgba(255,255,255,.16),transparent 25%,transparent 72%,rgba(255,255,255,.12));
+  box-shadow:inset 0 2px 2px var(--optical-edge),inset -2px -2px 5px var(--optical-shade);
+}
+body[data-banknote] #payday-planner::before {opacity:.46}
+body.dark[data-banknote] #payday-planner::before {opacity:.25}
+.v-balance {min-height:190px;padding:clamp(22px,3vw,38px);gap:18px}
+.v-balance h2 {font-weight:500;color:var(--ink2)}
+.v-balance .money-value {font-weight:550;letter-spacing:-.055em;font-size:clamp(34px,5vw,64px);line-height:1.15}
+.ring-control {background:var(--optical-fill);box-shadow:var(--optical-shadow);width:clamp(88px,10vw,140px)}
+.v-legend,.v-settled {background:transparent!important;box-shadow:none;border:0}
+#home-shortcuts {background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:8px 0;gap:10px}
+#home-shortcuts button {padding:14px 10px;background:var(--optical-fill);box-shadow:var(--optical-shadow);border-radius:18px;font-weight:550;gap:9px}
+#home-shortcuts b,.metric-glyph {background:none;box-shadow:none;border-radius:0}
+#home-shortcuts svg,.metric-glyph svg {stroke-width:1.7}
+#pane-overview #ov-grid {gap:12px}
+#pane-overview .ov-card {padding:18px 16px;border-radius:20px;gap:7px}
+.ov-card-label {text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink2)}
+.ov-card-val {font-weight:600;letter-spacing:-.035em}
+.ov-card-sub {font-weight:400}
+.feature-head h2,.crd-title,.spending-card h2 {font-weight:600;letter-spacing:-.025em}
+:is(.spending-row,.row-item,.bill-row,.exp-row,.goal-row) {
+  background:transparent;box-shadow:none;border-radius:12px;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+:is(.spending-row,.row-item,.bill-row,.exp-row,.goal-row)+:is(.spending-row,.row-item,.bill-row,.exp-row,.goal-row) {margin-top:5px}
+.feature-card,.spending-card,#ov-income-preview,#home-upcoming {padding:clamp(18px,2.4vw,28px)}
+#ov-income-preview .crd {box-shadow:none;background:transparent}
+:is(button,.crd,.ds-card,.payday-group,.spending-row,.row-item,.exp-row,.bill-row,.goal-row,.cc-card,summary) {
+  transition:translate .35s var(--fluid-ease),scale .25s var(--fluid-ease),background-color .25s ease,box-shadow .35s ease;
+}
+@media(hover:hover) and (pointer:fine) {
+  :is(.spending-row,.row-item,.exp-row,.bill-row,.goal-row):hover {translate:0 -1px;box-shadow:none;background:color-mix(in srgb,var(--glass-tint) 45%,transparent)}
+  #home-shortcuts:hover,#ov-income-preview:hover,#home-upcoming:hover,#payday-planner:hover {translate:0 -1px;box-shadow:var(--optical-shadow)}
+  #home-shortcuts:hover {box-shadow:none}
+  :is(.crd,.ds-card,.ov-card):hover {translate:0 -2px;box-shadow:var(--optical-shadow),0 14px 32px #10243a0d}
+  button:not(:disabled):hover,summary:hover {translate:0 -1px;box-shadow:inset 0 1px 1px var(--optical-edge),0 5px 16px #10243a12}
+  #home-shortcuts button:hover {translate:0 -3px;box-shadow:var(--optical-shadow),0 10px 20px #10243a12}
+}
+button:not(:disabled):active {scale:.98}
+button:focus-visible,summary:focus-visible {outline:2px solid var(--accent-ink);outline-offset:4px}
+@media(min-width:1000px) {#pane-overview {gap:22px} .app {max-width:1480px} .nav-drawer {padding-top:28px}}
+@media(max-width:600px) {
+  .workspace-head {margin-block:20px 18px}
+  .v-balance {min-height:160px;padding:22px 18px;gap:10px}
+  .v-balance .money-value {font-size:clamp(30px,8vw,44px)}
+  #pane-overview #ov-grid {gap:10px}
+  #pane-overview .ov-card {padding:16px 14px}
+  #home-shortcuts {gap:7px}
+  #home-shortcuts button {padding:12px 6px;font-size:12px}
+  .mobile-nav {border-radius:26px;padding:7px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media(prefers-reduced-transparency:reduce) {
+  :root {--optical-fill:var(--card)}
+  body.dark {--optical-fill:var(--night-card)}
+  :is(.crd,.ov-card,.ds-card,.modal,.period-nav,.nav-drawer,.mobile-nav),#home-upcoming,#ov-income-preview {backdrop-filter:none;-webkit-backdrop-filter:none}
+  #payday-planner::before,#payday-planner::after {display:none}
+}
+
+
+/* Shared monochrome icons follow each banknote theme. */
+.ui-icon {display:inline-block;width:1.2em;height:1.2em;flex-shrink:0;vertical-align:-.2em;color:inherit}
+.settings-btn > .ui-icon {width:20px;height:20px}
+.crd-icon > .ui-icon {width:22px;height:22px}
+.empty-icon > .ui-icon {width:36px;height:36px}
+.sec-label > .ui-icon {width:16px;height:16px;margin-right:5px}
 </style>
 </head>
 <body>
@@ -1478,13 +1585,13 @@ body.dark .payday-group.is-selected h3 {
       <div class="logo"><span class="brand-mark" aria-hidden="true">₱</span>BADYET</div>
     </div>
     <div class="top-actions">
-      <button class="settings-btn" onclick="togglePrivacy()" title="Privacy Mode" id="privacy-btn">👁️</button>
-      <button class="settings-btn" onclick="openSearchPanel()" title="Search">🔍</button>
+      <button class="settings-btn" onclick="togglePrivacy()" title="Privacy Mode" aria-label="Hide amounts" id="privacy-btn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button class="settings-btn" onclick="openSearchPanel()" title="Search" aria-label="Search"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
       <div class="fx-badge glass-panel" onclick="openFXPanel()" id="fx-badge" title="Live exchange rates">
         <div class="fx-dot live" id="fx-dot"></div>
         <span id="fx-label">Rates live</span>
       </div>
-      <button class="settings-btn" onclick="openSettingsPanel()" title="Settings &amp; Backup">⚙️</button>
+      <button class="settings-btn" onclick="openSettingsPanel()" title="Settings &amp; Backup" aria-label="Settings and backup"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--card)"/><circle cx="15" cy="17" r="2" fill="var(--card)"/></svg></button>
     </div>
   </div>
 
@@ -1551,7 +1658,7 @@ body.dark .payday-group.is-selected h3 {
     <div id="fx-info-bar"></div>
     <div class="crd">
       <div class="crd-head">
-        <div class="crd-left"><div class="crd-icon ic-g">💰</div><div><div class="crd-title">Income streams</div><div class="crd-sub" id="inc-sub"></div></div></div>
+        <div class="crd-left"><div class="crd-icon ic-g"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 17 10 11l4 3 6-9M15 5h5v5"/></svg></div><div><div class="crd-title">Income streams</div><div class="crd-sub" id="inc-sub"></div></div></div>
         <div class="crd-right"><div class="crd-val num g" id="inc-total" data-val="0"></div></div>
       </div>
       <div class="crd-body" id="income-body"></div>
@@ -1563,7 +1670,7 @@ body.dark .payday-group.is-selected h3 {
     <div class="filter-strip"><button type="button" id="filter-Upcoming" onclick="selectBillView('Upcoming')">Upcoming</button><button type="button" id="filter-Paid" onclick="selectBillView('Paid')">Paid</button><button type="button" id="filter-Recurring" onclick="selectBillView('Recurring')">Recurring</button></div>
     <div class="crd" id="period-bills-card">
       <div class="crd-head">
-        <div class="crd-left"><div class="crd-icon ic-r">📋</div><div><div class="crd-title" id="bill-list-title">Due this period</div><div class="crd-sub" id="bills-sub"></div></div></div>
+        <div class="crd-left"><div class="crd-icon ic-r"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h4"/></svg></div><div><div class="crd-title" id="bill-list-title">Due this period</div><div class="crd-sub" id="bills-sub"></div></div></div>
         <div class="crd-right"><div class="crd-val num r" id="bills-total" data-val="0"></div></div>
       </div>
       <div class="crd-body" id="bills-body" style="padding-bottom:8px"></div>
@@ -1580,7 +1687,7 @@ body.dark .payday-group.is-selected h3 {
     <div class="crd feature-card" id="debt-payoff"></div>
     <div class="crd">
       <div class="crd-head">
-        <div class="crd-left"><div class="crd-icon ic-p">📋</div><div><div class="crd-title">Debt payments</div><div class="crd-sub" id="debt-sub"></div></div></div>
+        <div class="crd-left"><div class="crd-icon ic-p"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h4"/></svg></div><div><div class="crd-title">Debt payments</div><div class="crd-sub" id="debt-sub"></div></div></div>
         <div class="crd-right"><div class="crd-val num p" id="debt-total" data-val="0"></div></div>
       </div>
       <div class="crd-body" id="debt-body"></div>
@@ -1591,7 +1698,7 @@ body.dark .payday-group.is-selected h3 {
     </div>
     <div class="crd">
       <div class="crd-head">
-        <div class="crd-left"><div class="crd-icon ic-p">💳</div><div><div class="crd-title">Credit lines</div><div class="crd-sub" id="credit-sub"></div></div></div>
+        <div class="crd-left"><div class="crd-icon ic-p"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg></div><div><div class="crd-title">Credit lines</div><div class="crd-sub" id="credit-sub"></div></div></div>
         <div class="crd-right"><div class="crd-val num p" id="credit-total" data-val="0"></div></div>
       </div>
       <div class="crd-body" id="credit-body"></div>
@@ -1603,7 +1710,7 @@ body.dark .payday-group.is-selected h3 {
     <div class="crd spending-card" id="spending-expenses"></div>
     <div class="crd">
       <div class="crd-head">
-        <div class="crd-left"><div class="crd-icon ic-y">🧾</div><div><div class="crd-title">Expenses</div><div class="crd-sub" id="exp-sub"></div></div></div>
+        <div class="crd-left"><div class="crd-icon ic-y"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3 8 5l4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2ZM9 9h6M9 13h6M9 17h3"/></svg></div><div><div class="crd-title">Expenses</div><div class="crd-sub" id="exp-sub"></div></div></div>
         <div class="crd-right"><div class="crd-val num y" id="exp-total" data-val="0"></div></div>
       </div>
       <div class="crd-body" id="expenses-body" style="padding-bottom:8px"></div>
@@ -1618,7 +1725,7 @@ body.dark .payday-group.is-selected h3 {
   <div class="tab-pane" id="pane-savings">
     <div class="crd">
       <div class="crd-head">
-        <div class="crd-left"><div class="crd-icon ic-t">🏦</div><div><div class="crd-title">Savings goals</div><div class="crd-sub" id="sav-sub"></div></div></div>
+        <div class="crd-left"><div class="crd-icon ic-t"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 8 9-5 9 5H3ZM5 11v7M10 11v7M14 11v7M19 11v7M3 21h18"/></svg></div><div><div class="crd-title">Savings goals</div><div class="crd-sub" id="sav-sub"></div></div></div>
         <div class="crd-right"><div class="crd-val num t" id="sav-total" data-val="0"></div></div>
       </div>
       <div class="crd-body" id="savings-body"></div>
@@ -1638,7 +1745,7 @@ body.dark .payday-group.is-selected h3 {
   <!-- SUPPORT TAB -->
   <div class="tab-pane" id="pane-support">
     <div class="hero" style="background: linear-gradient(135deg, var(--blue) 0%, var(--purp) 100%); margin-top: 0; padding: 32px 24px; text-align: center;">
-      <div style="font-size: 48px; margin-bottom: 16px;">☕</div>
+      <div style="font-size: 48px; margin-bottom: 16px;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h12v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM16 9h2a3 3 0 0 1 0 6h-2M7 2v2M12 2v2"/></svg></div>
       <div style="font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 8px;">Support the Maker</div>
       <div style="font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.6;">Because coding this app took blood, sweat, and an unhealthy amount of iced coffee.</div>
     </div>
@@ -1647,7 +1754,7 @@ body.dark .payday-group.is-selected h3 {
       <div class="crd-body" style="padding: 24px;">
         <p style="font-size: 14px; line-height: 1.6; color: var(--ink2); margin-bottom: 20px;">
           <strong>BADYET is and always will be 100% FREE to use.</strong> No ads, no paywalls, no subscriptions. <br><br>
-          However, if this app helped you survive the <em>petsa de peligro</em>, manage your debts, or save up for that concert ticket, consider dropping a small tip! Your GCash donations help me pay for web hosting, domains, caffeine, and my fading sanity. 💸
+          However, if this app helped you survive the <em>petsa de peligro</em>, manage your debts, or save up for that concert ticket, consider dropping a small tip! Your GCash donations help me pay for web hosting, domains, caffeine, and my fading sanity.
         </p>
         
         <div style="background: #fff; padding: 16px; border-radius: 20px; display: inline-block; box-shadow: 0 8px 32px rgba(0, 39, 255, 0.15); margin-bottom: 20px; border: 2px solid #005ce6;">
@@ -1655,7 +1762,7 @@ body.dark .payday-group.is-selected h3 {
         </div>
         
         <div style="font-size: 12px; color: var(--ink3); font-weight: 600;">
-          Scan with your GCash app to send some love! 💙
+          Scan with your GCash app to send some love!
         </div>
       </div>
     </div>
@@ -1675,13 +1782,13 @@ body.dark .payday-group.is-selected h3 {
     </div>
 
     <div style="background:var(--ybg); border:1px solid var(--ybr); padding:16px; border-radius:12px; color:var(--gold); font-weight:600; margin-bottom:20px; font-size:13px; line-height:1.5;">
-      <span style="font-size:18px; display:block; margin-bottom:8px;">⚠️ Important Warning</span>
+      <span style="font-size:18px; display:block; margin-bottom:8px;">Important warning</span>
       Your financial data is stored entirely in your device's browser (LocalStorage) to protect your privacy. <strong>If you clear your browser cookies or browsing history, all your BADYET data will be permanently deleted.</strong> Please use the Backup feature in the Settings menu regularly!
     </div>
 
     <div class="crd" style="margin-bottom: 20px;">
       <div class="crd-head">
-        <div class="crd-left"><div class="crd-icon ic-p">👋</div><div><div class="crd-title">About BADYET</div><div class="crd-sub">Why this exists</div></div></div>
+        <div class="crd-left"><div class="crd-icon ic-p"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></div><div><div class="crd-title">About BADYET</div><div class="crd-sub">Why this exists</div></div></div>
       </div>
       <div class="crd-body" style="font-size: 13px; line-height: 1.6; color: var(--ink2);">
         <p style="margin-bottom: 12px;">Created by <strong>Mark Espinosa</strong>, a multidisciplinary artist and creator. (<a href="https://www.markespinosa.com" target="_blank" style="color: var(--purp); font-weight: 700; text-decoration: none;">markespinosa.com</a>)</p>
@@ -1695,7 +1802,7 @@ body.dark .payday-group.is-selected h3 {
   <div style="padding: 40px 24px; text-align: center; color: var(--ink3); font-size: 12px; line-height: 1.6; border-top: 1px solid var(--line); margin-top: 40px;">
     <div style="margin-bottom: 12px;">
       <strong style="color:var(--ink)">BADYET</strong> (Budget Allocation for Daily Yields & Expense Tracking)<br>
-      Created with ☕ and lots of 😭 by <a href="https://markespinosa.com" target="_blank" style="color: var(--purp); font-weight: 700; text-decoration: none;">Mark Espinosa</a>.
+      Created by <a href="https://markespinosa.com" target="_blank" style="color: var(--purp); font-weight: 700; text-decoration: none;">Mark Espinosa</a>.
     </div>
     <div style="margin-bottom: 12px;">
       <b>Your data is yours.</b> BADYET operates completely offline and serverless. Your financial data is stored entirely locally on your device's browser. We do not collect, send, read, or sell your financial data.
@@ -1726,7 +1833,7 @@ body.dark .payday-group.is-selected h3 {
 <div class="overlay" id="install-ov" onclick="closeIf(event,'install-ov')">
   <div class="modal" style="text-align:center">
     <div class="modal-handle"></div>
-    <div style="font-size:48px; margin-bottom:16px;">📱</div>
+    <div style="font-size:48px; margin-bottom:16px;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></div>
     <div class="modal-title">Install App</div>
     <div style="font-size:13px; color:var(--ink2); line-height:1.6; margin-bottom:24px; text-align:left;">
       For the best offline experience, add BADYET to your home screen! It will look and feel exactly like a native app.<br><br>
@@ -1744,7 +1851,7 @@ body.dark .payday-group.is-selected h3 {
 <!-- WELCOME ONBOARDING MODAL -->
 <div class="overlay" id="welcome-ov" onclick="closeIf(event,'welcome-ov')">
   <div class="modal" style="text-align:center">
-    <div style="font-size:48px; margin-bottom:16px;">Mabuhay! 👋</div>
+    <div style="font-size:48px; margin-bottom:16px;">Mabuhay!</div>
     <div class="modal-title">Welcome to BADYET</div>
     <div style="font-size:13px; color:var(--ink2); line-height:1.6; margin-bottom:24px;">
       BADYET (Budget Allocation for Daily Yields & Expense Tracking) is your new best friend for surviving the <b>kinsenas-katapusan</b> cycle.<br><br>
@@ -1818,10 +1925,10 @@ body.dark .payday-group.is-selected h3 {
     <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin-bottom:10px">Local Data</div>
     <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px">
       <button onclick="openOverlay('welcome-ov'); closeOverlay('settings-ov');" style="padding:14px;border-radius:var(--rs);border:1px solid var(--border-glow);background:var(--card);color:var(--ink);font-family:'Geist',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all 0.2s var(--bezier);">
-        👤 Update Profile Info
+        Update profile
       </button>
       <button onclick="exportCSV()" style="padding:14px;border-radius:var(--rs);border:1px solid var(--gbr);background:var(--gbg);color:var(--green);font-family:'Geist',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all 0.2s var(--bezier);">
-        📄 Export Data to CSV
+        Export CSV
       </button>
       <p id="backup-status" class="feature-note" role="status"></p>
       <button onclick="downloadBackup()" style="padding:14px;border-radius:var(--rs);border:1px solid var(--pbr);background:var(--pbg);color:var(--purp);font-family:'Geist',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all 0.2s var(--bezier);">
@@ -1834,7 +1941,7 @@ body.dark .payday-group.is-selected h3 {
 
     <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--red);margin-bottom:10px">Danger Zone</div>
     <button onclick="hardReset()" style="width:100%;padding:14px;border-radius:var(--rs);border:1px solid var(--rbr);background:var(--rbg);color:var(--red);font-family:'Geist',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all 0.2s var(--bezier);">
-      ⚠️ Erase All App Data
+      Erase all app data
     </button>
 
     <div class="modal-actions" style="margin-top:28px">
@@ -2295,10 +2402,10 @@ let currentEditGroup = null;
 let RS = {items:[],store:'',date:'',cat:'other',imgSrc:null};
 
 const BILL_CATS = {
-  utility: { label: 'Fixed & Utilities', color: 'var(--blue)', icon: '🏠' },
-  subscription: { label: 'Subscriptions', color: 'var(--purp)', icon: '🔁' },
-  debt: { label: 'Debts & Loans', color: 'var(--red)', icon: '💳' },
-  other: { label: 'Other Bills', color: 'var(--gold)', icon: '📋' }
+  utility: { label: 'Fixed & Utilities', color: 'var(--blue)', icon: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>' },
+  subscription: { label: 'Subscriptions', color: 'var(--purp)', icon: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h15l-4-4M20 16H5l4 4M19 8v4M5 16v-4"/></svg>' },
+  debt: { label: 'Debts & Loans', color: 'var(--red)', icon: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>' },
+  other: { label: 'Other Bills', color: 'var(--gold)', icon: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h4"/></svg>' }
 };
 
 const fPHP  = n => (+n < 0 ? '-' : '') + '₱' + Math.abs(+n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -2946,7 +3053,7 @@ function submitOnboarding() {
   const email = document.getElementById('ob-email').value.trim();
   
   if (!name || !email) {
-    alert("Please drop your name and email so we can properly welcome you! (Don't worry, we don't spam 🙅‍♂️)");
+    alert("Please enter your name and email to continue.");
     return;
   }
   
@@ -2976,7 +3083,11 @@ function submitOnboarding() {
 function applyPrivacy() {
   document.body.classList.toggle('privacy-mode', S.privacyMode);
   const pb = document.getElementById('privacy-btn');
-  if (pb) pb.textContent = S.privacyMode ? '🙈' : '👁️';
+  if (pb) {
+    pb.innerHTML = S.privacyMode ? '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 3 18 18M10 5.2A12 12 0 0 1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-3 3.8M6 6.5A22 22 0 0 0 2 12s3.5 7 10 7a12 12 0 0 0 5-1.2M10 10a3 3 0 0 0 4 4"/></svg>' : '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    pb.setAttribute('aria-label', S.privacyMode ? 'Show amounts' : 'Hide amounts');
+    pb.setAttribute('aria-pressed', String(!!S.privacyMode));
+  }
 }
 function togglePrivacy() { S.privacyMode = !S.privacyMode; applyPrivacy(); save(); }
 
@@ -3110,7 +3221,7 @@ function restorePreviewedBackup() {
 }
 
 function hardReset() {
-  if(confirm("⚠️ ARE YOU ABSOLUTELY SURE?\n\nThis will permanently delete ALL your BADYET data, settings, bills, and income records. There is no undo!")) {
+  if(confirm("Delete all app data?\n\nThis will permanently delete ALL your BADYET data, settings, bills, and income records. There is no undo!")) {
     localStorage.removeItem(STORE);
     location.reload();
   }
@@ -3163,7 +3274,7 @@ function tryAutoCategory(val) {
 
 function openSearchPanel() {
   document.getElementById('search-input').value = ''; 
-  document.getElementById('search-results').innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">Search</div><div class="empty-desc">Find specific transactions.</div></div>`;
+  document.getElementById('search-results').innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></div><div class="empty-title">Search</div><div class="empty-desc">Find specific transactions.</div></div>`;
   openOverlay('search-ov');
   setTimeout(()=>document.getElementById('search-input').focus(), 100);
 }
@@ -3692,7 +3803,7 @@ function billSignals(pid) {
     if(past.length<2)return '';
     const vals=past.map(x=>toPHP(x.orig.amount,x.orig.currency||'PHP')), max=Math.max(1,...vals);
     const last=vals.at(-1),prior=vals.at(-2);
-    return `<div><b>${esc(g.baseName)}</b> ${prior!==last?`<small class="feature-amount">${fPHP0(prior)} ${last>prior?'↗':'↘'} ${fPHP0(last)}</small>`:''}<div class="bill-bars">${past.map((x,i)=>`<button style="--h:${Math.max(3,vals[i]/max*24)}px" onclick="this.parentNode.nextElementSibling.textContent=this.title" title="${getPDef(x.pid).label} · ${fPHP(vals[i])}"><i></i></button>`).join('')}</div><small class="feature-amount" aria-live="polite"></small></div>`;
+    return `<div><b>${esc(g.baseName)}</b> ${prior!==last?`<small class="feature-amount">${fPHP0(prior)} ${last>prior?'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 19 14-14M5 5h14v14"/></svg>':'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 5 14 14M5 19h14V5"/></svg>'} ${fPHP0(last)}</small>`:''}<div class="bill-bars">${past.map((x,i)=>`<button style="--h:${Math.max(3,vals[i]/max*24)}px" onclick="this.parentNode.nextElementSibling.textContent=this.title" title="${getPDef(x.pid).label} · ${fPHP(vals[i])}"><i></i></button>`).join('')}</div><small class="feature-amount" aria-live="polite"></small></div>`;
   }).join('');
   const renew=dueEntries.filter(e=>e.bill?.category==='subscription' && e.date?.startsWith(paydayDate(p).slice(0,7))).map(e=>`<button onclick="openDueEntry(${e.key})"><b>${e.date.slice(-2)}</b> ${esc(e.name)} <small class="feature-amount">${fAmt(e.bill.amount,e.currency)}</small></button>`).join('');
   return reportBox('Subscription renewals','<div class="mini-chips">'+(renew||'<small>No dated renewals</small>')+'</div>')+reportBox('Bill history',history||'<small>Two payments show a trend</small>');
@@ -3824,7 +3935,7 @@ function paydayTimeline(pid) {
             <span class="timeline-amount"><b class="feature-amount">${fAmt(e.remaining || (e.bill ? e.bill.amount : installmentAmount(e.inst,e.pid)),e.currency)}</b>${paymentBadge(e.remaining,e.date)}</span></button>
             ${canShiftPayment(e,target) ? `<details class="timeline-shift"><summary aria-label="Change funding payday for ${esc(e.name)}" title="Funding options">⇄</summary>${fundingPreview(e,target)}<button onclick="shiftPayment(${e.key})">Move to ${target.shortLabel}</button>${splitEditor(e,target)}</details>` : ''}</div>`;
         }).join('') || '<div class="timeline-empty">Nothing due</div>'}
-        ${(S.bills[target.id]||[]).filter(b=>splitShare(b)>0).map(b=>`<p class="v-mini">↔ ${esc(b.name)} · <b class="feature-amount">${fAmt(splitShare(b),b.currency||'PHP')}</b> reserved</p>`).join('')}</section>`;
+        ${(S.bills[target.id]||[]).filter(b=>splitShare(b)>0).map(b=>`<p class="v-mini"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5"/></svg> ${esc(b.name)} · <b class="feature-amount">${fAmt(splitShare(b),b.currency||'PHP')}</b> reserved</p>`).join('')}</section>`;
     }).join('') + '</div>';
 }
 
@@ -4258,7 +4369,7 @@ function renderOverview(pid, pIdx, income, bills, exp, debt, avail, alloc) {
     ovHtml += `<div class="sec-label">Expected</div>` + proj.map((s,i) => { del++; return renderItemOV(s, false, del); }).join('');
   }
   if (srcs.length === 0 && (!S.enableRollover || !roll)) {
-    ovHtml += `<div class="empty-state stagger-item"><div class="empty-icon">🪹</div><div class="empty-title">No income</div><div class="empty-desc"><button class="text-action" onclick="openIncomeModal()">Add income</button></div></div>`;
+    ovHtml += `<div class="empty-state stagger-item"><div class="empty-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9 7 4h10l3 5v11H4ZM4 12h5l1 3h4l1-3h5"/></svg></div><div class="empty-title">No income</div><div class="empty-desc"><button class="text-action" onclick="openIncomeModal()">Add income</button></div></div>`;
   }
 
   document.getElementById('ov-income-preview').innerHTML=`
@@ -4317,7 +4428,7 @@ function renderIncomeTab(pid) {
 
   if (recvd.length > 0) { html += `<div class="sec-label">Received</div>` + recvd.map((s,i) => { del++; return renderItem(s, true, del); }).join(''); }
   if (proj.length > 0) { html += `<div class="sec-label" style="margin-top:16px">Expected</div>` + proj.map((s,i) => { del++; return renderItem(s, false, del); }).join(''); }
-  if (srcs.length === 0) { html += `<div class="empty-state stagger-item"><div class="empty-icon">🪹</div><div class="empty-title">No income</div><div class="empty-desc">No income configured. Are we living on prayers? 🙏</div></div>`; }
+  if (srcs.length === 0) { html += `<div class="empty-state stagger-item"><div class="empty-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9 7 4h10l3 5v11H4ZM4 12h5l1 3h4l1-3h5"/></svg></div><div class="empty-title">No income</div><div class="empty-desc">Add an income source to start planning your pay period.</div></div>`; }
   html+=`<button class="add-btn-plain glass-panel stagger-item" style="margin-top:12px; animation-delay:${(del+1)*0.05}s" onclick="openIncomeModal()">Edit income sources</button>`;
   document.getElementById('income-body').innerHTML=html;
 }
@@ -4399,7 +4510,7 @@ function renderBillsTab(pid, debtOnly = false) {
         const aBadge = b.autoPay ? `<span class="autopay-badge">↺ Auto</span>` : '';
         const phpAmt = toPHP(b.amount, b.currency||'PHP');
         const phpPaid = toPHP(pPaid, b.currency||'PHP');
-        const notesHtml = b.notes ? `<div style="font-size:11px;color:var(--ink3);margin-top:4px;font-weight:500;">📝 ${esc(b.notes)}</div>` : '';
+        const notesHtml = b.notes ? `<div style="font-size:11px;color:var(--ink3);margin-top:4px;font-weight:500;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4H5v16h14v-9M10 14l1-4 8-8 3 3-8 8-4 1Z"/></svg> ${esc(b.notes)}</div>` : '';
         
         html += `<div class="bill-row stagger-item ${ip?'paid':''}" style="animation-delay:${del*0.05}s" ontouchstart="hTouchStart(event, this)" ontouchmove="hTouchMove(event)" ontouchend="hTouchEnd(event, 'bill', '${pid}', ${i})">
           <div style="display:flex; justify-content:space-between; width:100%">
@@ -4658,7 +4769,7 @@ function renderExpensesTab(pid) {
         </div>
       </div>
     `;
-  }).join('') || `<div class="empty-state stagger-item"><div class="empty-icon">🪪</div><div class="empty-title">No expenses</div><div class="empty-desc">Log an expense to see it in this pay period.</div></div>`;
+  }).join('') || `<div class="empty-state stagger-item"><div class="empty-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h7M7 17h4"/></svg></div><div class="empty-title">No expenses</div><div class="empty-desc">Log an expense to see it in this pay period.</div></div>`;
 }
 
 function renderSavingsTab(pid, avail, alloc) {
@@ -4704,7 +4815,7 @@ function receiptChosen(e){
   const f = e.target.files[0]; if (!f) return;
   e.target.value = ''; RS = {items:[], store:'', date:'', cat:'other', imgSrc:null};
   openOverlay('receipt-ov');
-  document.getElementById('receipt-inner').innerHTML = `<div style="text-align:center;padding:40px 20px;"><div style="font-size:24px;margin-bottom:16px;animation:float 2s infinite alternate;">⏳</div><div style="font-size:14px;font-weight:700;">Processing receipt...</div></div>`;
+  document.getElementById('receipt-inner').innerHTML = `<div style="text-align:center;padding:40px 20px;"><div style="font-size:24px;margin-bottom:16px;animation:float 2s infinite alternate;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></div><div style="font-size:14px;font-weight:700;">Processing receipt...</div></div>`;
   const reader = new FileReader();
   reader.onload = ev => {
     const b64 = ev.target.result.split(',')[1];
@@ -5357,7 +5468,7 @@ function renderDashboard() {
   const periods = getDashPeriods();
   const el = document.getElementById('dash-content');
   if (!el) return;
-  if (!periods.length) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">🪹</div><div class="empty-title">No data available</div></div>`; return; }
+  if (!periods.length) { el.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9 7 4h10l3 5v11H4ZM4 12h5l1 3h4l1-3h5"/></svg></div><div class="empty-title">No data available</div></div>`; return; }
 
   const T = periods.map(p => ({
     pid:p.id, label:p.label, isCurrent:p.isCurrent, isProj:p.isProjected,
@@ -5503,7 +5614,7 @@ function renderDashboard() {
       display: "standalone",
       theme_color: "#0f172a",
       background_color: "#f4f6f8",
-      icons: [{src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💸</text></svg>", sizes: "192x192", type: "image/svg+xml"}]
+      icons: [{src: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22%23286589%22%2F%3E%3Cpath%20d%3D%22M36%2077V23h18a18%2018%200%200%201%200%2036H36M27%2035h46M27%2046h46%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E", sizes: "192x192", type: "image/svg+xml"}]
     };
     const manifestStr = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestJSON));
     document.head.insertAdjacentHTML('beforeend', `<link rel="manifest" href="${manifestStr}">`);
