@@ -1534,6 +1534,66 @@ button:focus-visible,summary:focus-visible {outline:2px solid var(--accent-ink);
 .crd-icon > .ui-icon {width:22px;height:22px}
 .empty-icon > .ui-icon {width:36px;height:36px}
 .sec-label > .ui-icon {width:16px;height:16px;margin-right:5px}
+
+/* A quieter dashboard: one balance, one add control, readable supporting data. */
+#payday-planner .money-value {font-size:clamp(38px,5.5vw,72px);font-weight:600}
+#pane-overview .ov-card-val {font-size:clamp(20px,2.1vw,28px)}
+#pane-overview .ov-card,.ds-card {backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card);box-shadow:0 2px 12px #16344a06}
+body.dark #pane-overview .ov-card,body.dark .ds-card {background:var(--night-card)}
+#home-shortcuts.home-tools {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0;grid-column:1/-1}
+#home-shortcuts .backup-chip {display:flex;align-items:center;gap:8px;min-height:44px;background:none;box-shadow:none;text-align:left;font-size:12px;color:var(--ink2);padding:6px 0}
+#home-shortcuts .primary-add {min-width:116px;min-height:48px;background:var(--accent-ink);color:var(--bg-color);font-size:15px;border-radius:18px;display:flex;justify-content:center;align-items:center}
+.primary-add span {font-size:24px;font-weight:400}
+.backup-due .ui-icon {color:var(--gold)}
+#add-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+#add-actions button {display:flex;align-items:center;gap:12px;padding:20px 16px;min-height:72px;background:var(--glass-tint);border:0;border-radius:18px;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+#add-actions b {width:24px;height:24px} #add-actions svg {width:24px;height:24px;stroke-width:1.7}
+.add-sheet .btn-cancel {width:100%;min-height:44px}
+.chart-takeaway {margin:20px 0 12px;color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.02em}
+.payment-state {display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;white-space:nowrap;background:var(--glass-tint);padding:5px 8px}
+.payment-state.settled {color:var(--green);background:var(--gbg)}
+.payment-state.late {color:var(--red);background:var(--rbg)}
+.payment-state.soon {color:var(--gold);background:var(--ybg)}
+.payment-state .ui-icon {width:14px;height:14px}
+.goal-cover {display:block;width:100%;height:150px;object-fit:cover;border-radius:16px;margin:0 0 14px}
+.goal-cover[hidden] {display:none}
+.category-icon-select {max-width:112px;padding:10px;font-size:12px;min-height:44px}
+.spending-line strong {display:flex;align-items:center;gap:7px}
+.backup-counts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.backup-counts div {display:grid;gap:5px;padding:16px;border-radius:14px;background:var(--glass-tint)}
+.backup-counts b {font-size:26px;font-variant-numeric:tabular-nums}.backup-counts span {font-size:12px;color:var(--ink2)}
+#personal-accounts .field {display:flex;align-items:center;gap:12px;margin-block:12px}
+#personal-accounts h3 {font-size:14px;margin-top:20px}
+#goal-error,#personal-error {color:var(--red);font-size:13px}
+@media(hover:hover) and (pointer:fine) {
+  #pane-overview .crd:hover,#pane-overview .ov-card:hover,#payday-planner:hover,#home-upcoming:hover,#ov-income-preview:hover,.ds-card:hover {translate:none}
+  #home-shortcuts button:hover {translate:none}
+  button:not(:disabled):hover {translate:0 -1px}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .stagger-item {animation-duration:.22s;animation-delay:0s!important}
+ .tab-pane.active > :is(.crd,.feature-card,.ov-grid,#home-shortcuts,#ov-income-preview) {animation-duration:.22s;animation-delay:0s}
+}
+@media(max-width:600px) {
+ .settings-btn,.p-arrow,.text-action,.recv-btn,.del-btn {min-height:44px;min-width:44px}
+ .modal {max-height:88dvh;overflow-y:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+ .field-input,.field-select {font-size:16px}
+ .goal-top {flex-wrap:wrap;row-gap:14px}.bank-input-wrap {margin-left:auto}
+ .spending-line {flex-wrap:wrap;gap:6px}.spending-line strong {min-width:0;overflow-wrap:anywhere}
+ #pane-overview .ov-card-label {font-size:12px;line-height:1.4}.ov-card-sub {font-size:11px}
+ #pane-overview .ov-card:last-child {grid-column:1/-1}
+ .spending-pie {width:170px}
+ .payment-state {font-size:11px}
+}
+
+
+#payday-planner .v-balance > div {min-width:0}
+#payday-planner .money-value {overflow-wrap:anywhere}
+.payment-state.soon {color:color-mix(in srgb,var(--gold) 65%,var(--ink))}
+.expense-edit {min-height:44px}
+@media(hover:hover) and (pointer:fine) {
+ .crd:hover,.ds-card:hover,.goal-row:hover,.cc-card:hover,.payday-group:hover {translate:none}
+}
 </style>
 </head>
 <body>
@@ -1615,11 +1675,9 @@ button:focus-visible,summary:focus-visible {outline:2px solid var(--accent-ink);
   <!-- OVERVIEW TAB -->
   <div class="tab-pane active" id="pane-overview">
     <div class="crd feature-card" id="payday-planner"></div>
-    <div id="home-shortcuts" aria-label="Quick actions">
-      <button onclick="openExpModal()"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a10 10 0 1 0 10 10"></path><path d="M12 6v6l4 2"></path><path d="M19 3v4h4"></path></svg></b>Expense</button>
-      <button onclick="openDebtModal()"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg></b>Bill</button>
-      <button onclick="openDebtModal(true)"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="3"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg></b>Debt</button>
-      <button onclick="openIncomeModal()"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></b>Income</button>
+    <div id="home-shortcuts" class="home-tools">
+      <button class="backup-chip" id="home-backup" onclick="openSettingsPanel()" aria-label="Backup status"></button>
+      <button id="home-add" class="primary-add" onclick="openAddSheet()" aria-haspopup="dialog"><span aria-hidden="true">+</span> Add</button>
     </div>
     <div class="ov-grid" id="ov-grid"></div>
     <section id="home-upcoming" class="crd feature-card"></section>
@@ -1930,6 +1988,7 @@ button:focus-visible,summary:focus-visible {outline:2px solid var(--accent-ink);
       <button onclick="exportCSV()" style="padding:14px;border-radius:var(--rs);border:1px solid var(--gbr);background:var(--gbg);color:var(--green);font-family:'Geist',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all 0.2s var(--bezier);">
         Export CSV
       </button>
+      <button type="button" class="settings-btn" onclick="openPersonalization()">Account names</button>
       <p id="backup-status" class="feature-note" role="status"></p>
       <button onclick="downloadBackup()" style="padding:14px;border-radius:var(--rs);border:1px solid var(--pbr);background:var(--pbg);color:var(--purp);font-family:'Geist',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all 0.2s var(--bezier);">
         ↓ Download Backup File
@@ -1970,7 +2029,7 @@ button:focus-visible,summary:focus-visible {outline:2px solid var(--accent-ink);
 <div class="overlay" id="backup-preview-ov" role="dialog" aria-modal="true" aria-labelledby="backup-preview-title" onclick="closeIf(event,'backup-preview-ov')">
   <div class="modal">
     <h2 class="modal-title" id="backup-preview-title">Review backup</h2>
-    <p id="backup-preview-summary"></p>
+    <p id="backup-preview-summary"></p><div id="backup-preview-counts" class="backup-counts"></div>
     <p class="feature-note">Restoring replaces the budget stored on this device.</p>
     <p id="backup-preview-error" role="alert"></p>
     <div class="modal-actions">
@@ -2259,16 +2318,33 @@ button:focus-visible,summary:focus-visible {outline:2px solid var(--accent-ink);
   </div>
 </div>
 
+
+<div class="overlay" id="add-ov" onclick="closeIf(event,'add-ov')" role="dialog" aria-modal="true" aria-labelledby="add-title">
+ <div class="modal add-sheet"><div class="modal-handle"></div><h2 id="add-title" class="modal-title">Add</h2>    <div id="add-actions" aria-label="Quick actions">
+      <button onclick="launchAdd('expense')"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a10 10 0 1 0 10 10"></path><path d="M12 6v6l4 2"></path><path d="M19 3v4h4"></path></svg></b>Expense</button>
+      <button onclick="launchAdd('bill')"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg></b>Bill</button>
+      <button onclick="launchAdd('debt')"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="3"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg></b>Debt</button>
+      <button onclick="launchAdd('income')"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></b>Income</button>
+    </div>
+<button class="btn-cancel" onclick="closeOverlay('add-ov')">Close</button></div>
+</div>
+<div class="overlay" id="personal-ov" onclick="closeIf(event,'personal-ov')" role="dialog" aria-modal="true" aria-labelledby="personal-title">
+ <div class="modal"><div class="modal-handle"></div><h2 id="personal-title" class="modal-title">Make it yours</h2>
+ <p class="feature-note">Rename your income sources and credit accounts.</p><div id="personal-accounts"></div>
+ <p id="personal-error" role="alert"></p><div class="modal-actions"><button class="btn-cancel" onclick="closeOverlay('personal-ov')">Cancel</button><button class="btn-confirm" onclick="saveAccountNames()">Save names</button></div></div>
+</div>
 <!-- ADD GOAL MODAL -->
 <div class="overlay" id="goal-ov" onclick="closeIf(event,'goal-ov')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-title">Add Savings Goal</div>
+    <h2 class="modal-title" id="goal-title">Add savings goal</h2>
     <div class="field"><label class="field-label">Goal Name</label><input class="field-input" id="g-name" placeholder="e.g. Japan Trip"></div>
     <div class="field-row">
       <div class="field"><label class="field-label">Target Amount (₱)</label><input class="field-input num" id="g-target" type="number" placeholder="0 (Optional)"></div>
       <div class="field"><label class="field-label">Color</label><input class="field-input" type="color" id="g-color" value="#2dd4bf" style="padding:0;height:48px;cursor:pointer"></div>
     </div>
+    <div class="field"><label class="field-label" for="g-cover">Cover photo</label><input id="g-cover" class="field-input" type="file" accept="image/jpeg,image/png,image/webp" onchange="chooseGoalCover(this)"><img id="g-cover-preview" class="goal-cover" alt="Selected goal cover" hidden><button type="button" class="text-action" onclick="clearGoalCover()">Remove photo</button></div>
+    <p id="goal-error" role="alert"></p>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeOverlay('goal-ov')">Cancel</button>
       <button class="btn-confirm" onclick="submitGoal()">Save Goal</button>
@@ -2389,6 +2465,111 @@ button:focus-visible,summary:focus-visible {outline:2px solid var(--accent-ink);
   </div>
 </div>
 <script>
+
+// Visual controls store optional preferences alongside the existing budget.
+const personalIcons = {
+  food:'<path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 21V3c-4 3-4 9 0 9"/>',
+  travel:'<path d="m3 11 18-8-8 18-2-8-8-2ZM11 13l10-10"/>',
+  bag:'<path d="M4 7h16l-1 14H5L4 7ZM8 7V5a4 4 0 0 1 8 0v2"/>',
+  health:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/>',
+  leisure:'<path d="m9 5 11 7-11 7V5Z"/>',
+  home:'<path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/>',
+  circle:'<circle cx="12" cy="12" r="8"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',
+  alert:'<path d="m12 3 10 18H2L12 3ZM12 9v5M12 17h.01"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  backup:'<path d="M5 4h12l3 3v13H4V4h1ZM8 4v6h8V4M8 20v-7h8v7"/>'
+};
+function smallIcon(name) {
+  return '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(Object.hasOwn(personalIcons,name) ? personalIcons[name] : personalIcons.circle)+'</svg>';
+}
+function defaultCategoryIcon(id) { return ({food:'food',transport:'travel',shopping:'bag',health:'health',leisure:'leisure'})[id] || 'circle'; }
+function iconOptions(selected) { return ['food','travel','bag','health','leisure','home','circle'].map(key=>`<option value="${key}" ${key===selected?'selected':''}>${key[0].toUpperCase()+key.slice(1)}</option>`).join(''); }
+function setCategoryIcon(index, key) {
+  if (!S.categories[index] || !Object.hasOwn(personalIcons,key)) return;
+  const before = S.categories[index].icon;
+  S.categories[index].icon = key;
+  try { localStorage.setItem(STORE,JSON.stringify(S)); }
+  catch { S.categories[index].icon = before; alert('Could not save the icon. Free some browser storage and try again.'); }
+  openCategoriesModal(); renderAll();
+}
+function openAddSheet() { openOverlay('add-ov'); document.querySelector('#add-actions button').focus(); }
+function launchAdd(kind) {
+  closeOverlay('add-ov');
+  ({expense:openExpModal,bill:()=>openDebtModal(false),debt:()=>openDebtModal(true),income:openIncomeModal})[kind]?.();
+}
+function renderBackupChip() {
+  const el=document.getElementById('home-backup'); if(!el) return;
+  const stamp=Date.parse(S.lastBackupAt || '');
+  const days=Number.isFinite(stamp)?Math.max(0,Math.floor((Date.now()-stamp)/86400000)):null;
+  const label=days===null?'Create a backup':days===0?'Backup today':`Backup ${days}d ago`;
+  el.innerHTML=smallIcon('backup')+'<span>'+label+'</span>';
+  el.classList.toggle('backup-due',days===null || days>=7);
+  el.setAttribute('aria-label',label+'. Open backup and restore settings');
+}
+function backupCountCards(data) {
+  const count=ledger=>Object.values(ledger || {}).reduce((sum,rows)=>sum+rows.length,0);
+  return [[count(data.bills),'Bills & debts'],[count(data.expenses),'Expenses'],[data.income?.length || 0,'Income'],[data.goals?.length || 0,'Goals']].map(([n,label])=>`<div><b>${n}</b><span>${label}</span></div>`).join('');
+}
+function openPersonalization() {
+  document.getElementById('personal-accounts').innerHTML=['income','creditLines'].map(type=>`<h3>${type==='income'?'Income sources':'Credit accounts'}</h3>`+(S[type].map((item,i)=>`<label class="field">${smallIcon(type==='income'?'home':'bag')}<input class="field-input" data-account-kind="${type}" data-account-index="${i}" aria-label="${type==='income'?'Income source':'Credit account'} ${i+1}" maxlength="60" value="${esc(item.name)}"></label>`).join('') || '<p class="feature-note">None added yet.</p>')).join('');
+  document.getElementById('personal-error').textContent='';openOverlay('personal-ov');
+}
+function saveAccountNames() {
+  const edits=[...document.querySelectorAll('[data-account-kind]')];
+  const error=document.getElementById('personal-error');
+  if(edits.some(el=>!el.value.trim())) {error.textContent='Give each account a name.';return;}
+  const before=edits.map(el=>S[el.dataset.accountKind][Number(el.dataset.accountIndex)].name);
+  edits.forEach(el=>S[el.dataset.accountKind][Number(el.dataset.accountIndex)].name=el.value.trim());
+  try {localStorage.setItem(STORE,JSON.stringify(S));}
+  catch {edits.forEach((el,i)=>S[el.dataset.accountKind][Number(el.dataset.accountIndex)].name=before[i]);error.textContent='Could not save names. Please try again.';return;}
+  closeOverlay('personal-ov');renderAll();
+}
+let editingGoalIndex=null, goalCoverDraft='', goalCoverBusy=false, goalCoverVersion=0;
+function validGoalCover(value) {return typeof value==='string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value) && value.length<600000;}
+function goalCoverMarkup(value) {return validGoalCover(value)?`<img class="goal-cover" src="${value}" alt="" loading="lazy">`:'';}
+function updateGoalCoverPreview() {const image=document.getElementById('g-cover-preview');image.hidden=!validGoalCover(goalCoverDraft);if(!image.hidden)image.src=goalCoverDraft;else image.removeAttribute('src');}
+function clearGoalCover() {goalCoverVersion++;goalCoverBusy=false;goalCoverDraft='';document.getElementById('g-cover').value='';updateGoalCoverPreview();}
+function openGoalEditor(index=null) {
+  editingGoalIndex=Number.isInteger(index)&&S.goals[index]?index:null;
+  const g=editingGoalIndex===null?{}:S.goals[index];
+  clearGoalCover();goalCoverDraft=validGoalCover(g.cover)?g.cover:'';updateGoalCoverPreview();
+  document.getElementById('g-name').value=g.name || '';
+  document.getElementById('g-target').value=g.target || '';
+  document.getElementById('g-color').value=/^#[0-9a-f]{6}$/i.test(g.color || '')?g.color:'#286589';
+  document.getElementById('goal-title').textContent=editingGoalIndex===null?'New savings goal':'Edit savings goal';
+  document.getElementById('goal-error').textContent='';openOverlay('goal-ov');
+}
+async function chooseGoalCover(input) {
+  const file=input.files[0];if(!file)return;
+  const error=document.getElementById('goal-error');error.textContent='';
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000){error.textContent='Choose a JPG, PNG or WebP under 10 MB.';input.value='';return;}
+  const version=++goalCoverVersion;goalCoverBusy=true;const url=URL.createObjectURL(file);
+  try {
+    const image=new Image();image.src=url;await image.decode();
+    const scale=Math.min(1,800/image.width,800/image.height);
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    const cover=canvas.toDataURL('image/jpeg',.75);
+    if(!validGoalCover(cover))throw Error('Image too large');
+    if(version===goalCoverVersion){goalCoverDraft=cover;updateGoalCoverPreview();}
+  } catch {if(version===goalCoverVersion)error.textContent='Could not use this photo. Try another image.';}
+  finally {URL.revokeObjectURL(url);if(version===goalCoverVersion)goalCoverBusy=false;}
+}
+function submitGoal() {
+  const name=document.getElementById('g-name').value.trim();
+  const raw=document.getElementById('g-target').value.trim(),target=raw?Number(raw):0;
+  const error=document.getElementById('goal-error');
+  if(goalCoverBusy){error.textContent='Your photo is still processing.';return;}
+  if(!name || !Number.isFinite(target) || target<0){error.textContent='Enter a name and a valid target amount.';return;}
+  const index=editingGoalIndex,before=index===null?null:{...S.goals[index]};
+  const values={name,target,color:document.getElementById('g-color').value,cover:goalCoverDraft,short:name.slice(0,2).toUpperCase()};
+  if(index===null)S.goals.push({id:'g'+Date.now(),...values});else Object.assign(S.goals[index],values);
+  try {localStorage.setItem(STORE,JSON.stringify(S));}
+  catch {if(index===null)S.goals.pop();else S.goals[index]=before;error.textContent='Storage is full. Remove the cover photo or export a backup first.';return;}
+  closeOverlay('goal-ov');renderAll();
+}
+
 // ── GLOBALS & HELPERS ─────────────────────────────────────────────
 const STORE = 'badyet_v26_glass'; 
 
@@ -2612,17 +2793,21 @@ function compareDueDates(a, b) {
 
 // ── UI UTILITIES ──────────────────────────────────────────────────
 let expenseLauncher;
+const polishLaunchers = new Map();
 function openOverlay(id) {
   if (id === 'exp-ov') expenseLauncher = document.activeElement;
+  if (['add-ov','personal-ov','goal-ov'].includes(id)) polishLaunchers.set(id,document.activeElement);
   const overlay = document.getElementById(id);
   overlay.inert = false;
   overlay.classList.add('open');
+  if (['add-ov','personal-ov','goal-ov'].includes(id)) overlay.querySelector('input,button,select')?.focus();
 }
 function closeOverlay(id) {
   const overlay = document.getElementById(id);
   overlay.classList.remove('open');
   overlay.inert = true;
   if (id === 'exp-ov') expenseLauncher?.focus();
+  if (polishLaunchers.has(id)) {polishLaunchers.get(id)?.focus();polishLaunchers.delete(id);}
   if (id === 'period-ov') {
     calendarTarget = null;
     calendarLauncher?.focus();
@@ -2660,6 +2845,16 @@ function toggleDrawer() {
 
 desktopNav.addEventListener('change', () => setDrawer(false));
 document.addEventListener('keydown', event => {
+  if (event.key === 'Tab') {
+    const active = [...document.querySelectorAll('.overlay.open')].at(-1);
+    if (active && ['add-ov','personal-ov','goal-ov'].includes(active.id)) {
+      const controls = [...active.querySelectorAll('button,input,select,textarea,a[href],[tabindex="0"]')].filter(el=>!el.disabled && el.getClientRects().length);
+      const first=controls[0],last=controls.at(-1);
+      if (first && (!active.contains(document.activeElement) || event.shiftKey && document.activeElement===first)) {event.preventDefault();(event.shiftKey?last:first).focus();}
+      else if (last && !event.shiftKey && document.activeElement===last) {event.preventDefault();first.focus();}
+    }
+    return;
+  }
   if (event.key !== 'Escape') return;
   const overlays = document.querySelectorAll('.overlay.open');
   if (document.getElementById('period-ov').classList.contains('open')) closeOverlay('period-ov');
@@ -3156,6 +3351,7 @@ function showBackupStatus(message) {
   const savedAt = S.lastBackupAt && new Date(S.lastBackupAt);
   const date = savedAt && Number.isFinite(savedAt.getTime()) ? savedAt.toLocaleString() : '';
   document.getElementById('backup-status').textContent = message || (date ? 'Last backup generated ' + date : 'No backup date recorded.');
+  renderBackupChip();
 }
 function downloadBackup() {
   const lastBackupAt = new Date().toISOString();
@@ -3197,10 +3393,9 @@ function handleRestore(event) {
   reader.onload = () => {
     try {
       backupPending = parseBudgetBackup(reader.result);
-      const count = ledger => Object.values(ledger).reduce((sum, entries) => sum + entries.length, 0);
       const data = backupPending;
-      document.getElementById('backup-preview-summary').textContent =
-        `${file.name} · ${count(data.bills)} bills and debt entries · ${count(data.expenses)} expenses · ${data.income?.length || 0} income sources · ${data.goals?.length || 0} savings goals · ${data.creditLines?.length || 0} credit lines`;
+      document.getElementById('backup-preview-summary').textContent = file.name + (data.lastBackupAt && Number.isFinite(Date.parse(data.lastBackupAt)) ? ' · ' + new Date(data.lastBackupAt).toLocaleDateString() : '');
+      document.getElementById('backup-preview-counts').innerHTML = backupCountCards(data);
       document.getElementById('backup-preview-error').textContent = '';
       openOverlay('backup-preview-ov');
     } catch {
@@ -3247,7 +3442,7 @@ function openCategoriesModal() {
   list.innerHTML = S.categories.map((c, i) => `
     <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg);border-radius:var(--rs); border:1px solid var(--line);">
       <div style="width:16px;height:16px;border-radius:4px;background:${getCat(c.id).color}"></div>
-      <div style="flex:1;font-size:14px;font-weight:700">${esc(c.label)}</div>
+      <div style="flex:1;font-size:14px;font-weight:700">${smallIcon(c.icon || defaultCategoryIcon(c.id))} ${esc(c.label)}</div><select class="category-icon-select field-select" aria-label="Icon for ${esc(c.label)}" onchange="setCategoryIcon(${i},this.value)">${iconOptions(c.icon || defaultCategoryIcon(c.id))}</select>
       <button class="del-btn" onclick="delCategory(${i})">×</button>
     </div>
   `).join('');
@@ -3621,7 +3816,7 @@ function extraPaymentOrder(account) {
 }
 
 function paymentBadge(remaining, date, partial = false) {
-  let state = ['scheduled', '○', partial ? 'Part paid' : 'Scheduled'];
+  let state = ['scheduled', '○', partial ? 'Part paid' : 'Upcoming'];
   if (remaining <= 0) state = ['settled', '✓', 'Paid'];
   else if (parseDueDate(date)) {
     const today = new Date();
@@ -3630,7 +3825,7 @@ function paymentBadge(remaining, date, partial = false) {
     if (days < 0) state = ['late', '!', 'Overdue'];
     else if (days <= 3) state = ['soon', '◷', days === 0 ? 'Due today' : 'Due soon'];
   }
-  return `<span class="payment-state ${state[0]}"><i aria-hidden="true">${state[1]}</i>${state[2]}</span>`;
+  return `<span class="payment-state ${state[0]}">${smallIcon(state[0] === 'settled' ? 'check' : state[0] === 'late' ? 'alert' : 'clock')}${state[2]}${partial && state[0] !== 'scheduled' && state[0] !== 'settled' ? ' · Part paid' : ''}</span>`;
 }
 
 function alternatePayday(pid) {
@@ -4283,6 +4478,7 @@ function saveRecurringBill() {
 }
 
 function renderAll() {
+  renderBackupChip();
   try { computeRollovers(); } catch(e) { console.error('Rollover error', e); }
   const pid = S.activeId, pdef = getPDef(pid), pIdx = periodIndex.get(pid);
   const income = getReceivedIncomePHP(pid) + (rolloverMemo[pid]||0);
@@ -4687,19 +4883,19 @@ function spendingComparison(pid,categories,total) {
   const amountLabel = value => (value > 0 ? '+' : '') + fPHP(value);
   const biggest = [...changes.values()].filter(({difference}) => Math.abs(difference) >= .005)
     .sort((a,b) => Math.abs(b.difference)-Math.abs(a.difference)).slice(0,3);
-  return `<details><summary>This period vs. ${previous.shortLabel} <span class="spending-private">${amountLabel(total-baseline)}</span></summary>
+  return `<p class="chart-takeaway spending-private">${!earlier.length ? 'No spending recorded last payday' : Math.abs(total-baseline) < .005 ? 'Same spending as last payday' : fPHP0(Math.abs(total-baseline)) + (total < baseline ? ' less' : ' more') + ' than last payday'}</p><details><summary>Compare categories</summary>
     <div class="comparison-row"><span>Previous spending</span><b class="spending-private">${fPHP(baseline)}</b></div>
     ${biggest.map(({name,difference}) => `<div class="comparison-row"><span>${esc(name)}</span><b class="spending-private">${amountLabel(difference)}</b></div>`).join('') || '<small>No category changes.</small>'}</details>`;
 }
 function renderSpending(pid) {
   const categories = getSpendingBreakdown(pid);
   const total = categories.reduce((sum, category) => sum + category.amount, 0);
-  const rows = categories.map(({name, color, amount, limit}) => {
+  const rows = categories.map(({id, name, color, amount, limit}) => {
     const used = limit ? Math.round(amount / limit * 100) : total > 0 ? Math.round(amount / total * 100) : 0;
     const over = limit > 0 && amount > limit;
     const message = limit ? `${fPHP(Math.abs(limit - amount))} ${over ? 'over limit' : 'left'}` : `${used}% of spending`;
     return `<div class="spending-row ${over ? 'is-over' : ''}">
-      <div class="spending-line"><strong><i class="category-swatch" aria-hidden="true" style="background:${color}"></i>${esc(name)}</strong><span class="spending-private num">${fPHP(amount)}${limit ? ' / ' + fPHP(limit) : ''}</span></div>
+      <div class="spending-line"><strong><i class="category-swatch" aria-hidden="true" style="background:${color}"></i>${smallIcon(getCat(id).icon || defaultCategoryIcon(id))}${esc(name)}</strong><span class="spending-private num">${fPHP(amount)}${limit ? ' / ' + fPHP(limit) : ''}</span></div>
       <div class="spending-track spending-private" aria-hidden="true"><div style="width:${Math.max(0, Math.min(100, used))}%"></div></div>
       <div class="spending-caption spending-private">${message}</div>
     </div>`;
@@ -4761,7 +4957,7 @@ function renderExpensesTab(pid) {
     return `
       <div class="exp-row stagger-item" style="flex-direction:row;align-items:flex-start;animation-delay:${i*0.05}s" ontouchstart="hTouchStart(event, this)" ontouchmove="hTouchMove(event)" ontouchend="hTouchEnd(event, 'exp', '${pid}', ${i})">
         <div class="exp-cat-dot" style="background:${cat.color}"></div>
-        <div class="exp-det"><div class="exp-name">${esc(e.name)}</div><div class="row-sub">${esc(cat.label)}</div></div>
+        <div class="exp-det"><div class="exp-name">${esc(e.name)}</div><div class="row-sub">${smallIcon(cat.icon || defaultCategoryIcon(e.cat))} ${esc(cat.label)}</div></div>
         <div style="display:flex;align-items:center;gap:6px">
           <div class="exp-amt num">${fPHP(phpAmt)}${fCur}</div>
           <button type="button" class="expense-edit" aria-label="Edit ${esc(e.name)}" onclick="openExpModal(${i})">Edit</button>
@@ -4779,16 +4975,16 @@ function renderSavingsTab(pid, avail, alloc) {
     let pct = g.target > 0 ? Math.min(100, (total/g.target)*100) : 0;
     return `
       <div class="goal-row stagger-item" style="animation-delay:${i*0.05}s">
-        <div class="goal-top">
-          <div class="bank-logo" style="background:${g.color}">${g.short || g.name.substring(0,2).toUpperCase()}</div>
-          <div style="flex:1"><div class="bank-name">${esc(g.name)}</div></div>
+        ${goalCoverMarkup(g.cover)}<div class="goal-top">
+          <div class="bank-logo" style="background:${g.color}">${esc(g.short || g.name.substring(0,2).toUpperCase())}</div>
+          <div style="flex:1"><div class="bank-name">${esc(g.name)}</div><button class="text-action" onclick="openGoalEditor(${i})" aria-label="Edit ${esc(g.name)}">Edit goal</button></div>
           <div class="bank-input-wrap"><span class="bank-cur">₱</span><input class="bank-input num" type="number" min="0" value="${val||''}" placeholder="0" oninput="updAlloc('${pid}','${g.id}',this.value)"></div>
         </div>
         ${g.target>0 ? goalMilestone(total,g.target,pct) : ''}
         <div class="num" style="font-size:11px; font-weight:500; color:var(--ink3); margin-top:2px;">Total: ${fPHP0(total)}${g.target?` / ${fPHP0(g.target)}`:''}</div>
       </div>
     `;
-  }).join('') + `<button class="add-btn-plain glass-panel stagger-item" style="margin-top:8px; animation-delay:${(S.goals.length+1)*0.05}s" onclick="openOverlay('goal-ov')">+ Add Savings Goal</button>`;
+  }).join('') + `<button class="add-btn-plain glass-panel stagger-item" style="margin-top:8px; animation-delay:${(S.goals.length+1)*0.05}s" onclick="openGoalEditor()">+ Add Savings Goal</button>`;
 }
 // ── DASHBOARD SVG DONUT ──
 function createDonutChart(data) {
@@ -5085,7 +5281,7 @@ function submitExpense() {
   renderAll();
   document.getElementById('app-status').textContent = editing ? 'Expense updated.' : 'Expense logged.';
 }
-function submitGoal() { S.goals.push({id: 'g'+Date.now(), name: document.getElementById('g-name').value, target: parseFloat(document.getElementById('g-target').value), color: document.getElementById('g-color').value, short: 'GO'}); save(); closeOverlay('goal-ov'); renderAll(); }
+
 
 function toggleCC(id){S.ccOpen[id]=!S.ccOpen[id];save();renderAll();}
 
