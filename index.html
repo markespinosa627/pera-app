@@ -2311,6 +2311,7 @@ body.dark #pane-overview .ov-card,body.dark .ds-card {background:var(--night-car
     <label class="field-label" for="e-date">Purchase date</label><input class="field-input" id="e-date" type="date"><div class="mini-chips" id="recent-expenses"></div><p id="purchase-preview" aria-live="polite"></p>
     <p class="expense-error" id="expense-error" role="alert"></p>
     <div class="modal-actions">
+      <button type="button" class="settings-btn" id="expense-scan" onclick="startReceiptScan()">Scan receipt</button>
       <button class="btn-cancel" id="expense-cancel" type="button" onclick="closeOverlay('exp-ov')">Cancel</button>
       <button class="btn-confirm" id="expense-submit" type="submit">Log expense</button>
     </div>
@@ -2580,7 +2581,7 @@ let fxLoading = false;
 let dashDur = 1;
 let rolloverMemo = {};
 let currentEditGroup = null; 
-let RS = {items:[],store:'',date:'',cat:'other',imgSrc:null};
+
 
 const BILL_CATS = {
   utility: { label: 'Fixed & Utilities', color: 'var(--blue)', icon: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>' },
@@ -5005,92 +5006,144 @@ function createDonutChart(data) {
   return html;
 }
 
-// ── RECEIPT SCANNER (GEMINI) ──────────────────────────────────────
-function startReceiptScan() { document.getElementById('receipt-file').click(); }
-function receiptChosen(e){
-  const f = e.target.files[0]; if (!f) return;
-  e.target.value = ''; RS = {items:[], store:'', date:'', cat:'other', imgSrc:null};
-  openOverlay('receipt-ov');
-  document.getElementById('receipt-inner').innerHTML = `<div style="text-align:center;padding:40px 20px;"><div style="font-size:24px;margin-bottom:16px;animation:float 2s infinite alternate;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></div><div style="font-size:14px;font-weight:700;">Processing receipt...</div></div>`;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const b64 = ev.target.result.split(',')[1];
-    RS.imgSrc = ev.target.result;
-    doReceiptScan(b64, f.type);
-  };
-  reader.readAsDataURL(f);
+// Receipt images are read in a browser worker.
+let receiptScanId = 0;
+let receiptEngine;
+function startReceiptScan() {
+  document.getElementById('receipt-file').click();
 }
-async function doReceiptScan(b64, mime) {
-  try {
-    const apiKey = "";
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [
-          { text: "Analyze this receipt. Return ONLY raw valid JSON: {\"store\":\"name\",\"category\":\"food\",\"total\":123.45,\"items\":[{\"name\":\"item\",\"price\":10.0}]}. Use plain numbers for currency. Do not include markdown fences." },
-          { inlineData: { mimeType: mime, data: b64 } }
-        ] }]
-      })
+function loadReceiptEngine() {
+  if (!receiptEngine) {
+    receiptEngine = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';
+      script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject();
+      script.onerror = reject;
+      document.head.append(script);
+    }).catch(error => {
+      receiptEngine = null;
+      throw error;
     });
-    const d = await res.json();
-    const text = d.candidates[0].content.parts[0].text;
-    const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
-    RS.store = parsed.store || "Receipt"; 
-    RS.items = (parsed.items || []).map(i => ({...i, on: true}));
-    if (!RS.items.length && parsed.total) RS.items = [{name: RS.store, price: parsed.total, on: true}];
-    RS.cat = parsed.category || "other";
-    showReceiptResult();
-  } catch(e) { 
-    document.getElementById('receipt-inner').innerHTML = `<div class="modal-title">Scan failed</div><div style="text-align:center;padding:24px;color:var(--red);font-weight:600;">Failed to process image. Make sure it's a clear photo.</div><div class="modal-actions"><button class="btn-cancel" onclick="closeOverlay('receipt-ov')">Close</button></div>`;
+  }
+  return receiptEngine;
+}
+function parseReceiptText(text) {
+  const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const store = lines.slice(0, 8).find(line => /[a-z]{3}/i.test(line) &&
+    !/^(?:welcome|sales invoice|official receipt|tax invoice|receipt|vat|tin|date|invoice)\b/i.test(line)) || '';
+  let date = '';
+  const datePatterns = [/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/, /\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2}|\d{2})\b/];
+  for (const [index, pattern] of datePatterns.entries()) {
+    const match = text.match(pattern);
+    if (!match) continue;
+    let [, year, month, day] = match;
+    if (index === 1) {
+      [month, day, year] = match.slice(1);
+      if (Number(month) > 12) [month, day] = [day, month];
+      if (year.length === 2) year = '20' + year;
+    }
+    const candidate = [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-');
+    if (parseDueDate(candidate)) { date = candidate; break; }
+  }
+  let amount = '';
+  let bestRank = 0;
+  for (const [index, line] of lines.entries()) {
+    if (/\b(?:sub\s*total|tax|vat|discount|savings|change|cash|tendered)\b/i.test(line)) continue;
+    const label = line.match(/\b(grand\s*total|amount\s*(?:due|paid|payable)|total\s*(?:amount|due|sales|paid|payable)|total)\b/i);
+    if (!label) continue;
+    const rest = line.slice(label.index + label[0].length).trim();
+    const amountLine = /^[\s:=-]*$/.test(rest) ? lines[index + 1] || '' : rest;
+    const value = amountLine.match(/(?:^|[^\d.,-])([\d,]+\.\d{2})\s*$/);
+    if (!value) continue;
+    const rank = /^total$/i.test(label[0]) ? 1 : 2;
+    if (rank >= bestRank) {
+      amount = Number(value[1].replaceAll(',', ''));
+      bestRank = rank;
+    }
+  }
+  const category = /\b(?:cafe|coffee|restaurant|jollibee|mcdonald|supermarket|grocery)\b/i.test(store) ? 'food' :
+    /\b(?:shell|petron|caltex|grab)\b/i.test(store) ? 'transport' : 'other';
+  return {store, date, amount, category};
+}
+
+async function receiptChosen(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  if (document.getElementById('exp-ov').classList.contains('open')) closeOverlay('exp-ov');
+  const scanId = ++receiptScanId;
+  const dialog = document.getElementById('receipt-ov');
+  const panel = document.getElementById('receipt-inner');
+  let worker;
+  const active = () => scanId === receiptScanId && dialog.classList.contains('open');
+  openOverlay('receipt-ov');
+  panel.innerHTML = '<h2 class="modal-title">Reading receipt</h2><p role="status">Loading the scanner…</p><button class="btn-cancel" onclick="closeOverlay(\'receipt-ov\')">Cancel</button>';
+  const status = panel.querySelector('[role="status"]');
+  try {
+    if (file.size > 20000000) throw Error('Choose a photo under 20 MB.');
+    const engine = await loadReceiptEngine();
+    if (!active()) return;
+    worker = await engine.createWorker('eng', 1, {logger: progress => {
+      if (active() && progress.status === 'recognizing text') {
+        status.textContent = 'Reading text… ' + Math.round(progress.progress * 100) + '%';
+      }
+    }});
+    if (!active()) return;
+    const {data} = await worker.recognize(file, {rotateAuto:true});
+    if (active()) showReceiptDraft(parseReceiptText(data.text));
+  } catch {
+    if (active()) showReceiptDraft({}, 'Could not read this photo. Try a clear JPG or PNG with an internet connection, or enter the details below.');
+  } finally {
+    if (worker) await worker.terminate().catch(() => {});
   }
 }
 
-function showReceiptResult(){
-  const sel=RS.items.filter(i=>i.on).reduce((s,i)=>s+i.price,0);
-  const catOpts=S.categories.map(c=>`<option value="${c.id}" ${c.id===RS.cat?'selected':''}>${esc(c.label)}</option>`).join('');
-  const itemRows=RS.items.map((it,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;background:var(--bg);padding:8px 12px;border-radius:12px;border:1px solid var(--line);">
-    <input type="checkbox" class="ri-chk" ${it.on?'checked':''} onchange="toggleRItem(${i})" style="width:18px;height:18px;accent-color:var(--purp);">
-    <input value="${esc(it.name)}" oninput="RS.items[${i}].name=this.value" style="flex:1;background:transparent;border:none;font-family:'Geist',sans-serif;font-size:13px;font-weight:600;color:var(--ink);outline:none;">
-    <input value="${it.price.toFixed(2)}" type="number" oninput="RS.items[${i}].price=parseFloat(this.value)||0;updRTotal()" style="width:80px;text-align:right;background:transparent;border:none;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:800;color:var(--ink);outline:none;">
-    <button class="del-btn" onclick="delRItem(${i})">×</button>
-  </div>`).join('');
-  document.getElementById('receipt-inner').innerHTML=`
-    <div class="modal-title" style="margin-bottom:6px">Receipt scanned</div>
-    <div style="font-size:12px;color:var(--ink3);margin-bottom:16px">Review items, uncheck any you don't want to log</div>
-    ${RS.imgSrc?`<img src="${RS.imgSrc}" style="width:100%;max-height:160px;object-fit:cover;border-radius:16px;margin-bottom:16px;border:1px solid var(--line);">`:''}
-    <div style="font-size:16px;font-weight:800;margin-bottom:${RS.date?'4px':'12px'}">${esc(RS.store)}</div>
-    ${RS.date?`<div style="font-size:12px;color:var(--ink3);margin-bottom:12px">${esc(RS.date)}</div>`:''}
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px; background:var(--bg); padding:12px; border-radius:16px; border:1px solid var(--line);">
-      <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3)">Category</span>
-      <select class="field-select" style="flex:1;padding:8px 12px" onchange="RS.cat=this.value">${catOpts}</select>
-    </div>
-    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:10px">Items (${RS.items.length} found)</div>
-    <div id="ri-list" style="max-height:200px;overflow-y:auto;padding-right:4px;">${itemRows}</div>
-    <div style="display:flex;gap:8px;margin-top:12px;">
-      <input class="field-input" id="ri-add-n" placeholder="Add item…" style="flex:1;">
-      <input class="field-input num" id="ri-add-p" type="number" placeholder="0.00" style="width:90px;">
-      <button class="settings-btn" style="background:var(--ink);color:var(--bg-color);" onclick="addRItem()">+ Add</button>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding:16px;background:var(--pbg);border:1px solid var(--pbr);border-radius:16px;">
-      <span style="font-size:13px;font-weight:700;color:var(--purp);">Selected total</span>
-      <span class="num" style="font-size:20px;font-weight:700;color:var(--purp);" id="r-total">${fPHP(sel)}</span>
-    </div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeOverlay('receipt-ov')">Cancel</button>
-      <button class="btn-confirm" onclick="logReceipt()">Log expenses</button>
-    </div>`;
+function showReceiptDraft(draft, message) {
+  const {store = '', date = '', amount = '', category = 'other'} = draft;
+  const today = isoDay(new Date());
+  const categories = S.categories.some(c => c.id === 'other') ? S.categories : [...S.categories, {id:'other', label:'Other'}];
+  const selected = categories.some(c => c.id === category) ? category : 'other';
+  document.getElementById('receipt-inner').innerHTML = `
+    <h2 class="modal-title">Review receipt</h2>
+    <p class="feature-note">${message || (amount ? 'Check the details before saving.' : 'Total not found. Enter the amount from your receipt.')}</p>
+    <form onsubmit="event.preventDefault();logReceipt()">
+      <label class="field"><span class="field-label">Merchant</span><input id="receipt-store" class="field-input" value="${esc(store)}" required></label>
+      <label class="field"><span class="field-label">Receipt date</span><input id="receipt-date" type="date" class="field-input" value="${esc(date || today)}" required></label>
+      <label class="field"><span class="field-label">Total (₱)</span><input id="receipt-total" class="field-input" type="number" min="0.01" step="0.01" inputmode="decimal" value="${esc(amount)}" required></label>
+      <label class="field"><span class="field-label">Category</span><select id="receipt-category" class="field-select">${categories.map(c => `<option value="${esc(c.id)}" ${c.id === selected ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
+      <p class="feature-note">Save to ${esc(getPDef(S.activeId).label)}</p>
+      <p id="receipt-error" role="alert"></p>
+      <div class="modal-actions"><button type="button" class="btn-cancel" onclick="closeOverlay('receipt-ov')">Cancel</button><button class="btn-confirm" type="submit">Save expense</button></div>
+    </form>`;
 }
-function toggleRItem(i){RS.items[i].on=!RS.items[i].on;updRTotal();}
-function delRItem(i){RS.items.splice(i,1);showReceiptResult();}
-function addRItem(){const n=document.getElementById('ri-add-n').value.trim(),p=parseFloat(document.getElementById('ri-add-p').value)||0;if(!n)return;RS.items.push({name:n,price:p,on:true});showReceiptResult();}
-function updRTotal(){const t=RS.items.filter(i=>i.on).reduce((s,i)=>s+i.price,0);const el=document.getElementById('r-total');if(el)el.textContent=fPHP(t);}
-function logReceipt(){
-  const pid=S.activeId,checked=RS.items.filter(i=>i.on);
-  if(!checked.length){closeOverlay('receipt-ov');return;}
-  if(!S.expenses[pid])S.expenses[pid]=[];
-  S.expenses[pid].push({date:parseDueDate(RS.date)?RS.date:isoDay(new Date()),name:RS.store,amount:checked.reduce((s,i)=>s+i.price,0),cat:RS.cat,receiptStore:RS.store,items:checked.map(i=>({name:i.name,price:i.price})),_show:false});
-  save();closeOverlay('receipt-ov');renderAll();
+function logReceipt() {
+  const field = id => document.getElementById('receipt-' + id);
+  const date = field('date').value;
+  const name = field('store').value.trim();
+  const amount = field('total').valueAsNumber;
+  const cat = spendingCategoryId(field('category').value);
+  const error = field('error');
+  if (!name || !parseDueDate(date) || !Number.isFinite(amount) || amount <= 0) {
+    error.textContent = 'Enter a merchant, a supported receipt date, and a positive total.';
+    return;
+  }
+  const duplicate = Object.values(S.expenses).some(rows => rows.some(expense =>
+    expense.date === date && Number(expense.amount) === amount &&
+    (expense.currency || 'PHP') === 'PHP' && expense.name?.trim().toLowerCase() === name.toLowerCase()));
+  if (duplicate && !confirm('An expense with the same merchant, date, and total already exists. Save it anyway?')) return;
+  const pid = S.activeId;
+  const previous = S.expenses[pid];
+  S.expenses[pid] = [...(previous || []), {date, name, amount, cat, currency:'PHP', receiptStore:name}];
+  try {
+    localStorage.setItem(STORE, JSON.stringify(S));
+  } catch {
+    if (previous) S.expenses[pid] = previous;
+    else delete S.expenses[pid];
+    error.textContent = 'Could not save this expense. Check your browser storage and try again.';
+    return;
+  }
+  closeOverlay('receipt-ov');
+  renderAll();
 }
 
 // ── MISC ACTIONS ─────────────────────────────────────────────────
@@ -5241,6 +5294,7 @@ function openExpModal(index) {
   document.getElementById('expense-error').textContent = '';
   document.getElementById('app-status').textContent = '';
   startExpenseTools(expense);
+  document.getElementById('expense-scan').hidden = Boolean(expense);
   openOverlay('exp-ov');
   document.getElementById('e-name').focus();
 }
