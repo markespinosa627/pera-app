@@ -1595,18 +1595,25 @@ body.dark #pane-overview .ov-card,body.dark .ds-card {background:var(--night-car
  .crd:hover,.ds-card:hover,.goal-row:hover,.cc-card:hover,.payday-group:hover {translate:none}
 }
 
-/* Keep dashboard and navigation content on stable paint layers. */
-.nav-drawer,.mobile-nav,#payday-planner,#home-upcoming,#ov-income-preview,#spending-overview {
-  backdrop-filter:none;
-  -webkit-backdrop-filter:none;
+/* Closed dialogs must not create full-window paint layers. */
+.overlay:not(.open), .drawer-overlay:not(.open) {display:none}
+
+/* Use the banknote colors and shadows without stacking blurred surfaces. */
+*, *::before, *::after {
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
 }
-.nav-drawer,.mobile-nav {background:var(--card)}
-body.dark .nav-drawer,body.dark .mobile-nav {background:var(--night-card)}
-#pane-overview.active > #payday-planner {
+body {
+  background:var(--bg-color);
+  background-attachment:scroll;
+}
+.nav-drawer,.mobile-nav,#payday-planner {background:var(--card)}
+body.dark .nav-drawer,body.dark .mobile-nav,body.dark #payday-planner {background:var(--night-card)}
+#payday-planner::before,#payday-planner::after {display:none}
+#pane-overview.active > * {
   animation:none;
   translate:none;
 }
-#payday-planner::after {display:none}
 </style>
 </head>
 <body>
